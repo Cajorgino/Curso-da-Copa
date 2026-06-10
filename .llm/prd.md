@@ -294,6 +294,6 @@ L;2;Croatia
 L;3;Ghana
 L;4;Panama
 
-## Fluxo de trabalho (Spec-Driven)
-Para cada feature: ler `feature_NN.md` → conferir o **Plano** → o Claude Code implementa →
-rodar a **Verificação (SQL)** → seguir.
+## Fluxo de trabalho (Prompt-Driven no Cursor)
+
+Para cada feature: usar `.cursor/prompts/NN-*.md` → ler `feature_NN.md` → conferir o **Plano** (obrigatório em 04 e 08) → implementar → rodar a **Verificação (SQL)** → seguir. Ver também `AGENTS.md` e `.cursor/rules/`.

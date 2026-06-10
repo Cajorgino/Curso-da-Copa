@@ -7,8 +7,9 @@ estima os gols esperados de cada partida (Poisson), converte em probabilidades d
 
 O resultado é o "palpite da máquina" — que, num bolão, compete contra os palpites humanos.
 
-> Construído com **Spec-Driven Development**: cada etapa nasce de uma especificação em
-> [`.llm/`](.llm/) e produz um resultado verificável no banco. Veja o [PRD](.llm/prd.md).
+> Construído com **Prompt-Driven Development no Cursor**: cada etapa tem um prompt em
+> [`.cursor/prompts/`](.cursor/prompts/), specs em [`.llm/`](.llm/) e regras em
+> [`.cursor/rules/`](.cursor/rules/). Veja o [PRD](.llm/prd.md) e [AGENTS.md](AGENTS.md).
 
 ---
 
@@ -52,7 +53,12 @@ de Monte Carlo. São 9 etapas encadeadas:
 
 ```
 IAPredict/
-├── .llm/                 # PRD + as 9 especificações (spec-driven)
+├── AGENTS.md             # guia principal para o Cursor Agent
+├── .cursor/
+│   ├── rules/            # regras persistentes (anti-leakage, pipeline, dashboard)
+│   ├── prompts/          # prompts por etapa (01–09)
+│   └── skills/           # skill iapredict-pipeline
+├── .llm/                 # PRD + as 9 especificações detalhadas
 ├── data/
 │   ├── results.csv               # jogos internacionais (Kaggle, 1872→2026)
 │   ├── grupos_copa2026.csv        # grupos A–L da Copa
@@ -86,8 +92,8 @@ Copie o `.env.example` para `.env` e preencha a connection string do Supabase/Po
 ```bash
 cp .env.example .env
 # edite .env:
-# DATABASE_URL=postgresql://usuario:senha@host:5432/postgres
-# CAMINHO_CSV=data/results.csv
+# DATABASE_URL=postgresql://usuario:senha@host:6543/postgres
+# CSV_PATH=data/results.csv
 ```
 
 ### 3. Pipeline (na ordem)
@@ -105,6 +111,13 @@ python src/monte_carlo.py # 08 — simulação de Monte Carlo (N=1000)
 
 Cada script imprime um relatório e pode ser conferido pela **Verificação (SQL)** da spec
 correspondente em `.llm/feature_NN.md`.
+
+### Como usar no Cursor
+
+1. Abra o chat do Agent e referencie `@AGENTS.md`.
+2. Para cada etapa, use o prompt em `.cursor/prompts/NN-*.md` (ex.: `@01-bronze.md`).
+3. O Agent aplica as regras de `.cursor/rules/` e a skill `iapredict-pipeline`.
+4. Valide com a Verificação (SQL) antes de avançar.
 
 ### 4. Dashboard
 

@@ -1,0 +1,42 @@
+---
+description: Convenções de implementação dos scripts src/*.py do pipeline medallion
+globs: src/**/*.py
+alwaysApply: false
+---
+
+# Pipeline IAPredict — Convenções
+
+## Estrutura
+
+- Um arquivo por etapa: `bronze.py`, `silver.py`, `pesos.py`, `elo.py`, `gold.py`, `treino.py`, `previsao.py`, `monte_carlo.py`.
+- Módulos compartilhados: `db.py`, `poisson.py`, `bandeiras.py`.
+- Executar: `python src/<script>.py` a partir da raiz do projeto.
+
+## Imports e paths
+
+```python
+# ✅ Flat import (src/ no path ao rodar o script)
+from db import get_engine, get_raw_connection
+
+# ❌ Não transformar src/ em pacote Python
+from src.db import get_engine
+```
+
+## Persistência
+
+```python
+# Padrão: DROP + CREATE + COPY
+DDL = """DROP TABLE IF EXISTS minha_tabela; CREATE TABLE ..."""
+# Carga via get_raw_connection() + copy_expert(COPY ... FROM STDIN)
+```
+
+- PK: `id bigint generated always as identity primary key`
+- Tipos: `data`→date, gols→integer nullable, `neutro`→boolean, métricas→double precision
+
+## Relatório
+
+Todo script termina imprimindo inventário (contagens, nulos, amostras) e indica a Verificação (SQL) da spec.
+
+## Specs
+
+Detalhes de cada etapa: `.llm/feature_NN.md` e prompt `.cursor/prompts/NN-*.md`.

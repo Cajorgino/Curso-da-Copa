@@ -1,0 +1,31 @@
+---
+description: Convenções do dashboard Streamlit (app.py)
+globs: app.py
+alwaysApply: false
+---
+
+# Dashboard IAPredict
+
+## Páginas
+
+1. Probabilidades pré-computadas — `gold_probabilidades_copa`, top 12, gráfico Altair ordenado por `%`.
+2. Simulação ao vivo — `simular_torneio_detalhado()` sem cache (muda a cada clique).
+3. Explorador — dois times + neutro → xG e prob V/E/D.
+
+## Imports
+
+```python
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+from db import get_engine
+from bandeiras import com_bandeira
+```
+
+## Secrets
+
+Ponte Cloud/local: copiar `st.secrets["DATABASE_URL"]` para `os.environ` antes de `get_engine()`.
+
+## UI
+
+- Bandeira (emoji) em toda exibição de seleção via `com_bandeira()`.
+- Colunas de classificação em português; nomes de seleção no idioma original.
+- Cache: `@st.cache_resource` (engine, modelos); `@st.cache_data` (probabilidades).

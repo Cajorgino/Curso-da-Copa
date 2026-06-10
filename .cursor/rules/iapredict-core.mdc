@@ -1,0 +1,29 @@
+---
+description: Regras centrais do IAPredict — anti-leakage, idioma, parâmetros canônicos
+alwaysApply: true
+---
+
+# IAPredict — Regras centrais
+
+## Anti data leakage (crítico)
+
+- Copa 2026 = jogos com `gols_casa IS NULL` (72 jogos) → tabela `silver_copa2026`.
+- Treino Poisson usa **apenas** `silver_jogos` (histórico com placar, `data >= 2006`).
+- Copas passadas (2006–2022) permanecem no histórico; só os 72 futuros saem.
+
+## Idioma
+
+- Colunas, tabelas e artefatos: **português** (`time_casa`, `gold_atributos`, …).
+- Valores de `torneio` e nomes de seleção: **inglês** (como no CSV) — não traduzir.
+
+## Parâmetros fixos (ver `.llm/prd.md`)
+
+- `peso_torneio`: 1/2/3 por tipo de torneio; `peso_recencia = 0.5 ** (idade/5)`, `DATA_REF = 2026-06-11`.
+- ELO: base 1500, HFA=100, K=20/40/60, ordem `(data, id)`.
+- Poisson: 6 atributos; split treino `< 2024`, teste `>= 2024`; excluir amistosos no treino.
+- Monte Carlo: N=1000, seed=42; mata-mata neutro; empate → 50/50.
+
+## Banco
+
+- Usar `DATABASE_URL` via `src/db.py` — **não MCP** para INSERT/COPY em massa.
+- Tabelas: prefixo medallion (`bronze_`, `silver_`, `gold_`); saídas de modelo sem prefixo.
